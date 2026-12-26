@@ -31,7 +31,7 @@ jobs:
       - name: Build IPA for iOS 27 runtime
         run: |
           set -euo pipefail
-          xcodebuild archive             -project Terminus.xcodeproj             -scheme Terminus             -configuration Release             -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$RUNNER_TEMP/Terminus.xcarchive"             IPHONEOS_DEPLOYMENT_TARGET=26.0             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""
+          xcodebuild archive             -project Terminus.xcodeproj             -scheme Terminus             -configuration Release             -sdk iphoneos             -destination 'generic/platform=iOS'             -archivePath "$RUNNER_TEMP/Terminus.xcarchive"             IPHONEOS_DEPLOYMENT_TARGET=26.0             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             ARCHS=arm64e             ONLY_ACTIVE_ARCH=NO
 
       - name: Package IPA
         run: |
