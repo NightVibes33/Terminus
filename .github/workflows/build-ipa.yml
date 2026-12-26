@@ -1,4 +1,5 @@
 name: Build Terminus iOS 27 Runtime IPA
+# Rebuild after carrier subtype compatibility fix
 
 concurrency:
   group: terminus-ios27-ipa
