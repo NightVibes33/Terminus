@@ -2470,7 +2470,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     [self emit:[NSString stringWithFormat:@"zero64 begin target=%@", Hex64(address)]];
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:[NSString stringWithFormat:@"zero-%016llx", address] error:error];
-    if (!result) return [self fail:@"zero64 transport failure" code:25 error:error];
+    if (!result) {
+        NSString *transportError = error && *error ?
+            ((*error).localizedDescription ?: (*error).description) :
+            @"unknown transport error";
+        return [self fail:[NSString stringWithFormat:
+            @"zero64 transport failure: %@", transportError]
+                         code:25 error:error];
+    }
     // The native H12 runtime graph is structurally complete, so the parser
     // returns a live program after processing the malicious PlanarMap pair.
     // Pin that completion shape as tightly as the legacy post-store reject:
@@ -2568,7 +2575,14 @@ static void KSLideLogToContext(void *opaque, const char *message) {
     KRWModelLoadResult *result = [_transport loadModelData:model
         tag:maxTag
         error:error];
-    if (!result) return [self fail:@"write64_max transport failure" code:27 error:error];
+    if (!result) {
+        NSString *transportError = error && *error ?
+            ((*error).localizedDescription ?: (*error).description) :
+            @"unknown transport error";
+        return [self fail:[NSString stringWithFormat:
+            @"write64_max transport failure: %@", transportError]
+                         code:27 error:error];
+    }
     BOOL h18Completed = _profile->zeroMapCount == 2 &&
         !result.exceptionRaised && result.loaded && result.programHandle != 0 &&
         result.numInputs == 7 && result.numOutputs == 1;
