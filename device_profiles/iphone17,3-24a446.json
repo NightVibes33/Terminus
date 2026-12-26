@@ -27,7 +27,7 @@
     "ane_zero_caller_procedure_low_plane": 163,
     "bulk_flavor_3_count": 4,
     "bulk_flavor_5_count": 12,
-    "hwx_cpu_subtype": 7,
+    "hwx_cpu_subtype": 11,
     "trace_counter_offset": "0x1ca28",
     "trace_ring_offset": "0x4a28"
   },
