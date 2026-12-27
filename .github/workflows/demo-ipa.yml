@@ -1,0 +1,79 @@
+name: Build Terminus Demo iPhone 16 IPA (Ubuntu ARM64/iDroid)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - support/iphone16-ios27.0.1
+    paths:
+      - "demo/**"
+      - "sources/**"
+      - "third_party/**"
+      - "resources/**"
+      - ".github/workflows/demo-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-demo-iphone16:
+    name: Build unsigned Terminus Demo IPA
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          ref: support/iphone16-ios27.0.1
+
+      - name: Build and package with iDroid Xcode guest
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@main
+        with:
+          prepare-swiftpm: "true"
+          toolchain-tag: "toolchain-xcode-27.3"
+          command: |
+            set -euo pipefail
+            cd /work/workspace
+            xcodebuild -version
+            xcodebuild -showsdks | grep -E "iOS( Simulator)? SDK" || true
+            rm -rf build Demo.xcarchive
+            mkdir -p build
+            xcodebuild archive \
+              -project demo/Demo.xcodeproj \
+              -scheme Demo \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -archivePath "$PWD/Demo.xcarchive" \
+              IPHONEOS_DEPLOYMENT_TARGET=27.0 \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              ARCHS=arm64e \
+              ONLY_ACTIVE_ARCH=NO
+            test -d Demo.xcarchive/Products/Applications/Demo.app
+            rm -rf build/Payload
+            mkdir -p build/Payload
+            cp -R Demo.xcarchive/Products/Applications/Demo.app build/Payload/
+            (
+              cd build
+              /usr/bin/zip -qry Demo-iPhone16-24A446-unsigned.ipa Payload
+            )
+            unzip -l build/Demo-iPhone16-24A446-unsigned.ipa | grep -F "Payload/Demo.app/Info.plist"
+
+      - name: Record artifact hash
+        run: |
+          set -euo pipefail
+          sudo chown -R "$(id -u):$(id -g)" build
+          sha256sum build/Demo-iPhone16-24A446-unsigned.ipa | tee build/SHA256SUMS.txt
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-Demo-iPhone16-24A446-unsigned
+          path: |
+            build/Demo-iPhone16-24A446-unsigned.ipa
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
