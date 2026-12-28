@@ -51,6 +51,27 @@ static const uint64_t kDuoWorkerVAMask = UINT64_C(0x3ffffffffff);
 static const uint64_t kDuoWorkerVASign = UINT64_C(0x20000000000);
 static const uint64_t kDuoWorkerTagMask = UINT64_C(0x0f00000000000000);
 
+static BOOL RCIOIsOldKernelVALayout(void) {
+    KRWDuoRemoteCallTarget target = KRWDuoRemoteCallCurrentTarget();
+    return target == KRWDuoRemoteCallTarget24A446H18Phone16 ||
+        target == KRWDuoRemoteCallTarget24A446H17Phone17_5 ||
+        target == KRWDuoRemoteCallTarget24A446H17Phone17_1 ||
+        target == KRWDuoRemoteCallTarget24A446H18Phone14 ||
+        target == KRWDuoRemoteCallTarget24A446Phone15 ||
+        target == KRWDuoRemoteCallTarget24A446Phone14Pro ||
+        target == KRWDuoRemoteCallTarget24B156A13;
+}
+
+static uint64_t RCIOVAMask(void) {
+    return RCIOIsOldKernelVALayout() ? UINT64_C(0x7fffffffff) :
+        kDuoWorkerVAMask;
+}
+
+static uint64_t RCIOVASign(void) {
+    return RCIOIsOldKernelVALayout() ? UINT64_C(0x4000000000) :
+        kDuoWorkerVASign;
+}
+
 _Static_assert(sizeof(RCDuoTROPostWakePlan) == 64,
                "TRO post-wake plan wire layout changed");
 _Static_assert(sizeof(RCDuoTROPlan) == 128, "TRO plan wire layout changed");
@@ -682,13 +703,16 @@ static BOOL RCIOIsKernelPointer(uint64_t value) {
     return value != 0 &&
         (normalized & UINT64_C(0xfffffc0000000000)) ==
             UINT64_C(0xfffffc0000000000) &&
-        (value & kDuoWorkerVASign) != 0;
+        (value & RCIOVASign()) != 0;
 }
 
 static uint64_t RCIOPointerForAccess(uint64_t raw) {
-    if (RCIOIsKernelPointer(raw)) return raw;
-    uint64_t value = raw & kDuoWorkerVAMask;
-    if (value & kDuoWorkerVASign) value |= ~kDuoWorkerVAMask;
+    if (!raw) return 0;
+    uint64_t mask = RCIOVAMask();
+    uint64_t sign = RCIOVASign();
+    uint64_t value = raw & mask;
+    if (value & sign) value |= ~mask;
+    if (!RCIOIsKernelPointer(value)) return 0;
     return (value & ~kDuoWorkerTagMask) | (raw & kDuoWorkerTagMask);
 }
 
