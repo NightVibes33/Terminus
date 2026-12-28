@@ -110,10 +110,12 @@ static NSString *KRWCompilerCloneArchitecture(void) {
     NSString *machine = KRWSysctlString("hw.machine");
     NSString *build = KRWSysctlString("kern.osversion");
     // These targets reject the direct precompiled carrier at program create.
-    // iPhone17,3 / 24A446 is an H16 target (clone token h16g).
+    // iPhone17,3 / 24A446 reports HWX subtype 9, so the compiler clone must
+    // use the upstream subtype mapping h17/h17g. Using h16/h16g here makes
+    // ANECompiler reject the package before the first kernel write occurs.
     if ([machine isEqualToString:@"iPhone17,3"] &&
         [build isEqualToString:@"24A446"]) {
-        return @"h16";
+        return @"h17";
     }
     if (([machine isEqualToString:@"iPhone12,1"] &&
          [build isEqualToString:@"24B156"]) ||
