@@ -109,13 +109,14 @@ static NSString *KRWSysctlString(const char *name) {
 static NSString *KRWCompilerCloneArchitecture(void) {
     NSString *machine = KRWSysctlString("hw.machine");
     NSString *build = KRWSysctlString("kern.osversion");
-    // These targets reject the direct precompiled carrier at program create.
-    // iPhone17,3 / 24A446 reports HWX subtype 9, so the compiler clone must
-    // use the upstream subtype mapping h17/h17g. Using h16/h16g here makes
-    // ANECompiler reject the package before the first kernel write occurs.
+    // iPhone17,3 / 24A446 reports HWX subtype 9. Upstream Lara keeps this
+    // H17 target on the direct precompiled loader first; this transport does
+    // not have a safe direct-to-clone retry at this call site, so do not force
+    // a compiler clone here. Forcing h16g or h17g fails in ANECCompile before
+    // the first kernel write occurs.
     if ([machine isEqualToString:@"iPhone17,3"] &&
         [build isEqualToString:@"24A446"]) {
-        return @"h17";
+        return nil;
     }
     if (([machine isEqualToString:@"iPhone12,1"] &&
          [build isEqualToString:@"24B156"]) ||
