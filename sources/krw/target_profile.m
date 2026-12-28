@@ -356,9 +356,9 @@ static const KRWTargetProfile kProfiles[] = {
     {
         // iPhone 16 (d47ap / iPhone17,3) on iOS 27.0.1. These values come
         // from the exact 24A446 iPhone17,3 kernelcache and the matching
-        // patchfinder derivation. Its H16 ANE path uses the H18 carrier
-        // geometry: x26 at 237/238 for reads, x24 at 93/94 for UMAX, and
-        // the two-map zero carrier with caller procedure plane 163.
+        // patchfinder derivation. The A18/H17 ANE path uses the validated
+        // H18 carrier geometry: x26 at 237/238 for reads, x24 at 93/94 for
+        // UMAX, and the two-map zero carrier with caller procedure plane 163.
         .identifier = "iphone17,3-24A446",
         .machine = "iPhone17,3",
         .build = "24A446",
@@ -395,11 +395,11 @@ static const KRWTargetProfile kProfiles[] = {
         .readPostObjectLinkOffset = 0x2710,
         .readSinkLowPlane = 237,
         .readSinkHighPlane = 238,
-        .hwxCPUSubtype = 7,
-        .readTemplate = "read_template",
+        .hwxCPUSubtype = 9,
+        .readTemplate = "read_s9_template",
         .readTemplateSize = 65536,
         .readTemplateSHA256 =
-            "40105d616b233d7cc629b5ab58f213d419ae00c2840d3d5771ce337b08cb1e24",
+            "87ded250e2962d0ca0831c8c9eb0a189481e6522b9f509feba7fcc4625a0ad91",
         .writeTemplate = "write_max_template",
         .writeTemplateSize = 81920,
         .writeTemplateSHA256 =
@@ -411,10 +411,10 @@ static const KRWTargetProfile kProfiles[] = {
         .exactWriteTemplateSize = 81920,
         .exactWriteTemplateSHA256 =
             "8c176a4379c7c7ad30558ba5452c3f1f573f7b3bb430ddff48ae14a08cc8b636",
-        .zeroTemplate = "zero_h18_template",
+        .zeroTemplate = "zero_s9_h18",
         .zeroTemplateSize = 81920,
         .zeroTemplateSHA256 =
-            "c12e9328a4a7a0c16a402ad9a9706ba77c3a480853ebaab8f4db116c8747b83d",
+            "f47201b1cd41ebaa054c83a67688a7b49670194b7fd34c2721673653a415dd6f",
         .zeroMapCount = 2,
     },
     {

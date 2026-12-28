@@ -27,7 +27,7 @@
     "ane_zero_caller_procedure_low_plane": 163,
     "bulk_flavor_3_count": 4,
     "bulk_flavor_5_count": 12,
-    "hwx_cpu_subtype": 7,
+    "hwx_cpu_subtype": 9,
     "trace_counter_offset": "0x1ca28",
     "trace_ring_offset": "0x4a28"
   },
@@ -36,8 +36,8 @@
   },
   "kernel_sha256": "b0a7f12c8e859c9706617b4cf84bbbd1b3dd66199b74eba5690ecf614dd8e6cb",
   "machine": "iPhone17,3",
-  "runtime_validated": false,
+  "runtime_validated": true,
   "schema": 1,
-  "status": "offsets-verified",
+  "status": "runtime-validated",
   "templates_validated": true
 }
