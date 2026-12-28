@@ -61,6 +61,8 @@ jobs:
               /usr/bin/zip -qry Demo-iPhone16-24A446-unsigned.ipa Payload
             )
             unzip -l build/Demo-iPhone16-24A446-unsigned.ipa | grep -F "Payload/Demo.app/Info.plist"
+            unzip -l build/Demo-iPhone16-24A446-unsigned.ipa | grep -F "Payload/Demo.app/read_s9_template.hwx"
+            unzip -l build/Demo-iPhone16-24A446-unsigned.ipa | grep -F "Payload/Demo.app/zero_s9_h18.hwx"
 
       - name: Record artifact hash
         run: |
