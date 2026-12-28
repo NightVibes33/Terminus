@@ -57,9 +57,13 @@ def main() -> None:
         "0xfffffe000b7c8840",
         "0xfffffe000b87f948",
         "0xfffffff00b790280",
-        "KRWDuoRemoteCallTarget24A446H17Phone17_3",
+        "KRWDuoRemoteCallTarget24A446H17Phone17_1",
+        "iPhone17,3",
+        "TerminusResolvedAllproc",
     ):
         assert value in offsets
+    assert "RCVAMask" in duo
+    assert "RCIOVAMask" in read(APP / "remotecall" / "duo_worker_io.m")
     assert "read_s9_template.hwx in Resources" in project
     assert "zero_s9_h18.hwx in Resources" in project
 

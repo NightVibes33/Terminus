@@ -3,6 +3,7 @@
 #import "demo_target.h"
 #import "remotecall/duo_milestone.h"
 #import "remotecall/duo_worker_io.h"
+#import "remotecall/offsets_24a94425.h"
 #import "krw.h"
 #import "rc_compat.h"
 #import "remotecall.h"
@@ -43,6 +44,21 @@ static void ReportRemoteCallStage(void (^report)(DemoPhase), NSInteger stage)
 
 static BOOL RunDuo(void (^report)(DemoPhase))
 {
+    const KRWDuoRemoteCallOffsets *offsets =
+        KRWDuoRemoteCallOffsetsForCurrentTarget();
+    if (!offsets) {
+        DemoLog(@"Duo RemoteCall offsets unavailable for this target");
+        return NO;
+    }
+    DemoLog([NSString stringWithFormat:
+        @"Duo RemoteCall offsets source=kolbicz/Cyanide-terminus target=%ld "
+         @"allproc=0x%llx proc_name=0x%x proc_task=0x%x "
+         @"thread_control=0x%x thread_tro=0x%x",
+        (long)KRWDuoRemoteCallCurrentTarget(),
+        (unsigned long long)offsets->allproc,
+        offsets->proc_name, offsets->proc_task,
+        offsets->thread_control_port, offsets->thread_t_tro]);
+
     RCDuoWorkerIOPrepareLocalToken();
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         RCDuoWorkerIOServer();
