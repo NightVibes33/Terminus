@@ -693,9 +693,69 @@ static uint32_t RCPIDHash(uint32_t pid) {
     return pid;
 }
 
+/*
+ * The Cyanide H17/iPhone16 profile deliberately leaves
+ * pid_hash_descriptor unset.  That is not a missing offset: on this target
+ * the safe process lookup route is the verified allproc list.  The Demo used
+ * to fall through to `slide` as if it were a descriptor, so the first
+ * RemoteCall discovery read failed before it ever reached SpringBoard.
+ */
+static BOOL RCResolveProcByAllproc(pid_t wanted, uint64_t slide,
+                                   uint64_t *procOut, NSError **error) {
+    const KRWDuoRemoteCallOffsets *o = &kKRWDuoRemoteCallOffsetsCurrent;
+    if (!o->allproc) {
+        if (error) *error = RCError(24,
+            @"allproc is unavailable for this RemoteCall target");
+        return NO;
+    }
+
+    uint64_t raw = 0;
+    if (!RCRead64(o->allproc + slide, &raw, error, @"allproc head")) {
+        return NO;
+    }
+    uint64_t proc = RCPointerForAccess(raw);
+    RCLog(NULL,
+          @"RC DUO PROC-FIND route=allproc wanted=%d head=0x%016llx proc=0x%016llx",
+          (int)wanted, (unsigned long long)raw, (unsigned long long)proc);
+    if (!RCIsKernelPointer(proc)) {
+        if (error) *error = RCError(24,
+            [NSString stringWithFormat:
+                @"allproc head was not a kernel pointer: 0x%016llx", raw]);
+        return NO;
+    }
+
+    for (unsigned index = 0; index < 4096 && RCIsKernelPointer(proc);
+         ++index) {
+        uint32_t pid = UINT32_MAX;
+        if (!RCRead32(proc + o->proc_pid, &pid, error,
+                      @"allproc proc pid")) return NO;
+        if (pid == (uint32_t)wanted) {
+            *procOut = proc;
+            RCLog(NULL,
+                  @"RC DUO PROC-FIND route=allproc hit pid=%d proc=0x%016llx walked=%u",
+                  (int)wanted, (unsigned long long)proc, index + 1);
+            return YES;
+        }
+
+        if (!RCRead64(proc + o->proc_list_next, &raw, error,
+                      @"allproc next")) return NO;
+        if (!raw) break;
+        uint64_t next = RCPointerForAccess(raw);
+        if (!RCIsKernelPointer(next) || next == proc) break;
+        proc = next;
+    }
+
+    if (error) *error = RCError(24, [NSString stringWithFormat:
+        @"PID %d was absent from the allproc list", (int)wanted]);
+    return NO;
+}
+
 static BOOL RCResolveProcByPID(pid_t wanted, uint64_t slide,
                                uint64_t *procOut, NSError **error) {
     const KRWDuoRemoteCallOffsets *o = &kKRWDuoRemoteCallOffsetsCurrent;
+    if (o->pid_hash_descriptor == 0) {
+        return RCResolveProcByAllproc(wanted, slide, procOut, error);
+    }
     static uint64_t cachedSlide;
     static uint64_t cachedDescriptor;
     uint64_t descriptor = 0;
