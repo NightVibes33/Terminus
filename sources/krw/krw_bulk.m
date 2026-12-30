@@ -13,7 +13,9 @@ static const uint64_t kCacheDataOffset = 0x18ULL;
 static const uint64_t kFrozenCacheEnd = 0x100ULL;
 enum { kBulkFlavor = 3, kBulkCount = 4, kBulkAckFlavor = 5, kBulkAckCount = 12 };
 
-// The fixed 24B156 copyout geometry needs a 0x68-word backing buffer.\n// HOST_VM_INFO64_COUNT is an SDK header value and differs between Xcode SDKs.\nenum { kHostVMInfo64Capacity = 0x68 };\n_Static_assert(kHostVMInfo64Capacity == 0x68, "24B156 HOST_VM_INFO64 capacity changed");
+// The fixed 24B156 copyout geometry needs a 0x68-word backing buffer.
+// HOST_VM_INFO64_COUNT is an SDK header value and differs between Xcode SDKs.
+enum { kHostVMInfo64Capacity = 0x68 };\n_Static_assert(kHostVMInfo64Capacity == 0x68, "24B156 HOST_VM_INFO64 capacity changed");
 _Static_assert(kBulkCount * sizeof(uint32_t) == 16 && kBulkAckCount * sizeof(uint32_t) <= kBulkPageSize, "bulk copyout geometry changed");
 
 static uint64_t elapsed_milliseconds(uint64_t startTicks) {
