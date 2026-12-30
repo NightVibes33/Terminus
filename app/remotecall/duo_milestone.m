@@ -644,13 +644,12 @@ static BOOL RCDuoRunOverlay(RCDuoAddressSpace* space, uint64_t targetThread, uin
     uint64_t difftimeFn = (uint64_t)(uintptr_t)dlsym(RTLD_DEFAULT, "difftime");
     uint64_t appClass = RCDuoClass(space, "UIApplication");
     uint64_t windowClass = RCDuoClass(space, "UIWindow");
-    uint64_t colorClass = RCDuoClass(space, "UIColor");
     uint64_t imageClass = RCDuoClass(space, "UIImage");
     uint64_t imageViewClass = RCDuoClass(space, "UIImageView");
     uint64_t stringClass = RCDuoClass(space, "NSString");
     uint64_t numberClass = RCDuoClass(space, "NSNumber");
     uint64_t animationClass = RCDuoClass(space, "CABasicAnimation");
-    if (!objcMsgSend || !mallocFn || !setjmpFn || !difftimeFn || !appClass || !windowClass || !colorClass || !imageClass || !imageViewClass || !stringClass || !numberClass || !animationClass)
+    if (!objcMsgSend || !mallocFn || !setjmpFn || !difftimeFn || !appClass || !windowClass || !imageClass || !imageViewClass || !stringClass || !numberClass || !animationClass)
         return RCFail(error, 164, @"SpringBoard overlay symbols were unavailable");
 
     NSString* iconPath = [NSBundle.mainBundle pathForResource:@"AppIcon60x60@2x" ofType:@"png"];
@@ -681,13 +680,12 @@ static BOOL RCDuoRunOverlay(RCDuoAddressSpace* space, uint64_t targetThread, uin
     }
 
     uint64_t app = 0, windows = 0, host = 0, scene = 0;
-    uint64_t window = 0, color = 0, path = 0, image = 0, imageView = 0, layer = 0;
+    uint64_t window = 0, path = 0, image = 0, imageView = 0, layer = 0;
 #define RC_MESSAGE(receiver, selector, count, a1, a2, output) \
     RCDuoRemoteMessage(space, targetThread, targetOriginalOptions, exceptionPort, pending, pendingActive, objcMsgSend, receiver, selector, count, a1, a2, 0, 0, output, error)
     if (!RC_MESSAGE(appClass, "sharedApplication", 0, 0, 0, &app) || !RC_MESSAGE(app, "windows", 0, 0, 0, &windows) || !RC_MESSAGE(windows, "firstObject", 0, 0, 0, &host) ||
         !RC_MESSAGE(host, "windowScene", 0, 0, 0, &scene) || !scene || !RC_MESSAGE(windowClass, "alloc", 0, 0, 0, &window) || !RC_MESSAGE(window, "initWithWindowScene:", 1, scene, 0, &window) ||
-        !window || !RC_MESSAGE(colorClass, "clearColor", 0, 0, 0, &color) || !color || !RC_MESSAGE(window, "setBackgroundColor:", 1, color, 0, NULL) ||
-        !RC_MESSAGE(window, "setUserInteractionEnabled:", 1, 0, 0, NULL) || !RC_MESSAGE(stringClass, "stringWithUTF8String:", 1, buffer + pathOffset, 0, &path) || !path ||
+        !window || !RC_MESSAGE(window, "setUserInteractionEnabled:", 1, 0, 0, NULL) || !RC_MESSAGE(stringClass, "stringWithUTF8String:", 1, buffer + pathOffset, 0, &path) || !path ||
         !RC_MESSAGE(imageClass, "imageWithContentsOfFile:", 1, path, 0, &image) || !image)
         return NO;
 
