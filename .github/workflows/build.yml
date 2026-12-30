@@ -18,6 +18,7 @@ jobs:
   build:
     runs-on: macos-26-intel
     timeout-minutes: 30
+    # Archive and package the upstream auto-detect target for both requested IPA names.
 
     steps:
       - name: Checkout
